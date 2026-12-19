@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex,nofollow"/>
+<link rel="icon" href="data:,"/>
+<title>每日一篇 Mr Cheung 版 · Class 6D Personal Reading Portal</title>
+<link rel="stylesheet" href="portal.css?v=1"/>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-group">
+      <div class="mascot-duo" aria-hidden="true">
+        <img src="assets/usagi_happy.png" alt="Usagi"/>
+        <img src="assets/shisa_happy.png" alt="Shisa"/>
+      </div>
+      <div>
+        <div class="brand-kicker">Ho Chuen Yiu Memorial Primary School · Class 6D</div>
+        <div class="brand-title">📖 每日一篇 Mr Cheung 版 · Personal Reading</div>
+      </div>
+    </div>
+    <div id="top-user-controls" class="top-user-controls hidden">
+      <span id="user-badge" class="stat-pill user-pill">👤 6D</span>
+      <span id="streak-badge" class="stat-pill streak-pill">🔥 Streak: 0</span>
+      <span id="done-badge" class="stat-pill">📚 My Completed: 0</span>
+      <button type="button" id="layout-toggle-btn" class="ghost-btn">◫ Auto Split</button>
+      <button type="button" id="signout-btn" class="signout-btn">🔒 Sign Out</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- LOADING OVERLAY -->
+  <section id="loading-card" class="center-card hidden" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <h2 id="loading-title">Opening your personal reading…</h2>
+    <p class="muted">Verifying your private Class 6D reading session…</p>
+  </section>
+
+  <!-- LOGIN / ACCESS DENIED GATE -->
+  <section id="login-card" class="center-card hidden" aria-label="Student Sign In">
+    <div class="login-mascots" aria-hidden="true">
+      <img src="assets/usagi_happy.png" alt="Usagi"/>
+      <img src="assets/shisa_happy.png" alt="Shisa"/>
+    </div>
+    <div class="kicker-badge">🔒 Private Student Reading Portal</div>
+    <h1>Class 6D Daily Reading</h1>
+    <p class="login-sub">Open the one-tap link inside your <strong>@hcy.edu.hk</strong> school email, or sign in with your Class 6D Seat and Personal 6-Character Passcode.</p>
+
+    <div id="auth-error-box" class="error-banner hidden" role="alert"></div>
+
+    <form id="login-form" class="login-form" autocomplete="off">
+      <label class="field-label" for="login-seat">
+        <span>Class Seat</span>
+        <select id="login-seat" class="field-input" required>
+          <option value="">Select Seat (6D01–6D35)</option>
+        </select>
+      </label>
+      <label class="field-label" for="login-passcode">
+        <span>Personal Passcode (6 characters)</span>
+        <input id="login-passcode" type="password" maxlength="8" class="field-input code-input" placeholder="••••••" autocomplete="off" required/>
+      </label>
+      <button type="submit" id="login-submit-btn" class="primary-cta">🔓 Open My Reading &amp; Scores →</button>
+    </form>
+    <p class="login-hint">💡 Find your Personal Passcode at the bottom of your weekday Daily Reading email (or ask Mr Cheung in class).</p>
+  </section>
+
+  <!-- AUTHENTICATED PERSONAL PORTAL -->
+  <section id="reader-shell" class="hidden">
+    <!-- Personal Navigation Strip: ONLY Today + 1 Catch-up + Own Completed Revision! -->
+    <div class="personal-nav-bar">
+      <div id="assigned-tabs" class="assigned-tabs"></div>
+      <div class="revision-actions">
+        <button type="button" id="my-completed-btn" class="pill-btn secondary">📚 My Completed Revision (0) ▾</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Personal Completed Revision Drawer (ONLY THIS student's completed packs!) -->
+    <section id="completed-drawer" class="completed-drawer hidden" aria-label="My Completed Passages for Revision">
+      <div class="drawer-head">
+        <div>
+          <strong>📚 My Completed Passages &amp; Explanations</strong>
+          <span class="drawer-sub">Tap any passage you have finished to revise the text, your score, and full explanations.</span>
+        </div>
+        <button type="button" id="close-drawer-btn" class="ghost-btn">✕ Close</button>
+      </div>
+      <div id="completed-grid" class="completed-grid"></div>
+    </section>
+
+    <!-- Inline Notice / Revision Mode Banner -->
+    <div id="revision-banner" class="revision-banner hidden"></div>
+
+    <!-- True iPad Split-Screen Workspace: Left Reading + Right Questions -->
+    <div id="dr-workspace" class="dr-split-workspace">
+      <!-- LEFT PANE: Reading & Words to Know -->
+      <article id="dr-reading-pane" class="dr-reading-pane">
+        <div class="dr-meta-top">
+          <div class="dr-badge-row">
+            <span id="dr-pack-badge" class="pack-badge">Reading</span>
+            <span id="dr-diff-badge" class="dr-diff-pill Mid">Mid</span>
+            <span id="dr-word-count" class="word-count-label"></span>
+          </div>
+          <div class="dr-font-controls" aria-label="Text Size">
+            <button type="button" class="dr-font-btn" data-size="sm">A-</button>
+            <button type="button" class="dr-font-btn active" data-size="md">A</button>
+            <button type="button" class="dr-font-btn" data-size="lg">A+</button>
+          </div>
+        </div>
+
+        <h2 id="dr-title-en" class="dr-title-en"></h2>
+        <p id="dr-title-cn" class="dr-title-cn"></p>
+
+        <div id="dr-vocab-box" class="dr-vocab-box">
+          <div class="dr-vocab-head">
+            <span>💡 Words to Know · Tap any word to hear &amp; highlight</span>
+            <button type="button" id="dr-toggle-zh" class="dr-font-btn" style="font-size:0.74rem">👁️ Hide 中文</button>
+          </div>
+          <div id="dr-vocab-grid" class="dr-vocab-grid"></div>
+        </div>
+
+        <div id="dr-passage-body" class="dr-passage-body"></div>
+        <div id="dr-source-note" class="dr-source-note"></div>
+      </article>
+
+      <!-- RIGHT PANE: Exam-Aligned Questions -->
+      <section class="dr-quiz-pane" aria-label="Comprehension Questions">
+        <div class="dr-progress-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong id="dr-ans-readout" style="font-size:0.9rem;color:#1b1d4d">Graded Questions Answered: 0 / 0</strong>
+            <span style="font-size:0.78rem;font-weight:800;color:#64748b">Tap 📍 Para [X] to locate text</span>
+          </div>
+          <div class="dr-prog-bar-bg"><div id="dr-prog-fg" class="dr-prog-bar-fg"></div></div>
+        </div>
+
+        <div id="dr-questions-host" style="display:flex;flex-direction:column;gap:13px"></div>
+
+        <div class="dr-submit-box">
+          <button type="button" id="dr-submit-btn" class="dr-submit-btn">✓ Submit &amp; Check My Score</button>
+          <div id="dr-result-banner" class="dr-result-banner"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>每日一篇 Mr Cheung 版 · Class 6D Private Reading Portal</span>
+    <span>Ho Chuen Yiu Memorial Primary School</span>
+  </footer>
+</main>
+
+<script src="portal.js?v=2"></script>
+</body>
+</html>
